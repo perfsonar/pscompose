@@ -1,11 +1,9 @@
 from fastapi import HTTPException
-from sqlalchemy.orm import sessionmaker
 from sqlalchemy import func
+from pscompose.db_session import Session
 from pscompose.models import DataTable, engine
 from pscompose.schemas import DataTableBase
 from pydantic import ValidationError
-
-Session = sessionmaker(bind=engine)
 
 
 class PostgresBackend:
@@ -16,15 +14,15 @@ class PostgresBackend:
 
     def __init__(self):
         DataTable.__table__.create(bind=engine, checkfirst=True)
-        self.session = Session()
+        # scoped_session proxy: each request transparently gets its own session
+        self.session = Session
 
     def _recover_session(self):
-        """Roll back or close/reopen the session when it's left in a broken state."""
+        """Roll back or discard the session when it's left in a broken state."""
         try:
             self.session.rollback()
         except Exception:
-            self.session.close()
-            self.session = Session()
+            Session.remove()
 
     def create_datatype(self, ref_set, datatype, json, name, created_by, last_edited_by):
         try:

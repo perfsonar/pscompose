@@ -3,6 +3,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from pscompose.db_session import SessionPerRequestMiddleware
 from pscompose.api.routers import (
     addresses,
     archives,
@@ -23,6 +24,9 @@ from pscompose.api.routers import (
 # it falls back to '' so dev environments work unchanged.
 app = FastAPI(root_path=os.environ.get("SCRIPT_NAME", ""))
 
+# one DB session per request
+app.add_middleware(SessionPerRequestMiddleware)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5001", "http://127.0.0.1:5001"],  # your frontend port
@@ -32,7 +36,18 @@ app.add_middleware(
 )
 
 # include submodule routers
-for lib in [addresses, archives, basic_auth, contexts, groups, schedules, tasks, templates, tests, home]:
+for lib in [
+    addresses,
+    archives,
+    basic_auth,
+    contexts,
+    groups,
+    schedules,
+    tasks,
+    templates,
+    tests,
+    home,
+]:
     app.include_router(lib.router)
 
 

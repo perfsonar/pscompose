@@ -1,8 +1,8 @@
 import bcrypt
 
 from typing import Optional
-from sqlalchemy.orm import sessionmaker
 from fastapi import HTTPException
+from pscompose.db_session import Session
 from pscompose.settings import TOKEN_SCOPES
 from pscompose.models import User, UserTable, engine
 from fastapi.security import SecurityScopes
@@ -11,14 +11,19 @@ from fastapi.security import SecurityScopes
 class BasicBackend:
     def __init__(self):
         UserTable.__table__.create(bind=engine, checkfirst=True)
-        self.session = sessionmaker(bind=engine)()
-        if not self.session.query(UserTable).filter_by(id=1).first():
-            self.create_user(
-                email="admin",
-                name="Administration User",
-                password="admin",
-                scopes=[s for s in TOKEN_SCOPES.values()],
-            )
+        # scoped_session proxy: each request transparently gets its own session
+        self.session = Session
+        try:
+            if not self.session.query(UserTable).filter_by(id=1).first():
+                self.create_user(
+                    email="admin",
+                    name="Administration User",
+                    password="admin",
+                    scopes=[s for s in TOKEN_SCOPES.values()],
+                )
+        finally:
+            # this runs at import time, outside any request; don't leave the session open
+            Session.remove()
 
     def query(self, username=None, limit=10):
         query = self.session.query(UserTable)
