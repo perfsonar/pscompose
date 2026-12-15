@@ -205,6 +205,13 @@ class PostgresBackend:
         else:
             return result
 
+    def name_taken(self, datatype, name, exclude_id=None):
+        """True if another record of this datatype already uses this name."""
+        query = self.session.query(DataTable.id).filter_by(type=datatype, name=name)
+        if exclude_id:
+            query = query.filter(DataTable.id != exclude_id)  # ignore the record being edited
+        return query.first() is not None
+
     def get_result_by_id(self, item_id: str):
         if item_id:
             row = self.session.query(DataTable).filter_by(id=item_id).first()

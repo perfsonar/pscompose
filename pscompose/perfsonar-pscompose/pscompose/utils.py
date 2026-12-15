@@ -114,6 +114,11 @@ def generate_router(datatype: str):
             logger.warning(f"Invalid {datatype} rejected on create:\n{details}")
             raise HTTPException(status_code=422, detail=message)
 
+        if backend.name_taken(datatype, data.name):
+            raise HTTPException(
+                status_code=409, detail=f"{datatype} named '{data.name}' already exists."
+            )
+
         # TODO: Fix the created_by and last_edited_by
         try:
             response = backend.create_datatype(
@@ -164,6 +169,13 @@ def generate_router(datatype: str):
             message, details = describe_validation_error(datatype, e, sanitized_data.get("json"))
             logger.warning(f"Invalid {datatype} {item_id} rejected on update:\n{details}")
             raise HTTPException(status_code=422, detail=message)
+
+        if updated_data.name is not None and backend.name_taken(
+            datatype, updated_data.name, exclude_id=item_id
+        ):
+            raise HTTPException(
+                status_code=409, detail=f"A {datatype} named '{updated_data.name}' already exists."
+            )
 
         existing_result = backend.get_datatype(datatype=datatype, item_id=item_id)
         if not existing_result:
