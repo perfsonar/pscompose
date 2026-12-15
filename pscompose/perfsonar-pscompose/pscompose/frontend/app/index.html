@@ -18,7 +18,7 @@
 
         <!-- JSON Forms Web Component Library -->
         <script
-            src="https://unpkg.com/jsonforms-esm@3.7.0/dist/jsonforms.esm.js"
+            src="https://unpkg.com/jsonforms-esm@3.7.0-esm.1/dist/jsonforms.esm.js"
             type="module"
         ></script>
 
@@ -29,9 +29,7 @@
             integrity="sha384-ujb1lZYygJmzgSwoxRggbCHcjc0rB2XoQrxeTUQyRjrOnlCoYta87iKBWq3EsdM2"
             crossorigin="anonymous"
         ></script>
-        <script
-            src="https://cdn.jsdelivr.net/gh/FumingPower3925/htmx-dynamic-url@main/dist/dynamic-url.min.js"
-        ></script>
+        <script src="https://cdn.jsdelivr.net/gh/FumingPower3925/htmx-dynamic-url@main/dist/dynamic-url.min.js"></script>
 
         <!-- Web Components + Form Scripts -->
         <script src="./root/components/index.js" type="module"></script>
@@ -58,7 +56,9 @@
             if (!window.API_BASE_URL) window.API_BASE_URL = `${window.BASE_URL}/api`;
 
             // Shared utility: promise-based delay used by nav partials
-            function wait(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
+            function wait(ms) {
+                return new Promise((resolve) => setTimeout(resolve, ms));
+            }
 
             // probably we'll need something like this too:
             /*document.addEventListener("htmx:beforeRequest", function(outboundReq){
