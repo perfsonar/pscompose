@@ -90,6 +90,18 @@ async function handleTypeChange(selectedType, additionalSchema) {
     mergeSchemaProperties(baseSchema, versionData);
     mergeLayout(group, uiVersionData);
     const currentFormData = JSON.parse(elem.serializeForm());
+
+    // Drop the previous type's fields: keep only the base fields (controls outside the
+    // type's group, e.g. name, type, _meta) and the new version's fields
+    const outsideGroup = JSON.stringify(baseLayout.elements.filter((el) => el !== group));
+    const baseKeys = (outsideGroup.match(/#\/properties\/[\w-]+/g) || []).map((s) =>
+        s.split("/").pop(),
+    );
+    const keep = new Set([...baseKeys, ...Object.keys(versionData.properties), "version"]);
+    Object.keys(currentFormData).forEach((key) => {
+        if (!keep.has(key)) delete currentFormData[key];
+    });
+
     Object.keys(versionData.properties).forEach((key) => {
         const property = versionData.properties[key];
         if (!property) return;
