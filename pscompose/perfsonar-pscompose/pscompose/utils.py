@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, Header
 from pscompose.backends.postgres import backend
 from pscompose.schemas import DataTableBase, DataTableUpdate
 from pscompose.logger import logger
+from pscompose.validation_errors import describe_validation_error
 from pydantic import ValidationError
 
 # from pscompose.auth import auth_check
@@ -76,6 +77,10 @@ def generate_router(datatype: str):
             if hasattr(response, "orphans") and response.orphans:
                 result["orphans"] = response.orphans
             return result
+        except HTTPException as e:
+            # already has the right status (e.g. 422 for invalid data); pass it through
+            logger.warning(f"create_item {datatype} failed ({e.status_code}): {e.detail}")
+            raise
         except Exception as e:
             logger.error(f"Unhandled error in create_item {datatype}: {str(e)}", exc_info=True)
             raise HTTPException(status_code=500, detail="Internal server error")
@@ -94,16 +99,20 @@ def generate_router(datatype: str):
         if isImport:
             try:
                 return router.create_import_template(data, conflictResolve, orphanBool)
-            except Exception as e:
-                logger.debug("Error creating datatype:", str(e))
-                raise HTTPException(status_code=500, detail=str(e))
+            except HTTPException:
+                raise
+            except Exception:
+                logger.exception(f"Unexpected error importing {datatype}")
+                raise HTTPException(status_code=500, detail=f"Could not import the {datatype}.")
         sanitized_data = router.sanitize(data)
 
         # Convert sanitized dict into a proper DataTableBase object
         try:
             data = DataTableBase(**sanitized_data)
         except ValidationError as e:
-            raise HTTPException(status_code=422, detail=str(e))
+            message, details = describe_validation_error(datatype, e, sanitized_data.get("json"))
+            logger.warning(f"Invalid {datatype} rejected on create:\n{details}")
+            raise HTTPException(status_code=422, detail=message)
 
         # TODO: Fix the created_by and last_edited_by
         try:
@@ -118,14 +127,17 @@ def generate_router(datatype: str):
                 # last_edited_by=user.name,
             )
             return response
-        except IntegrityError as e:
-            # backend.session.rollback()  # Roll back transaction in case of failure
-            logger.debug("Integrity error:", str(e))
-            raise HTTPException(status_code=400, detail=f"Integrity error: {str(e)}")
-        except Exception as e:
-            # backend.session.rollback()
-            print("Error creating datatype:", str(e))
-            raise HTTPException(status_code=500, detail=str(e))
+        except IntegrityError:
+            logger.exception(f"Integrity error creating {datatype}")
+            raise HTTPException(
+                status_code=400,
+                detail=f"Could not save the {datatype}: it conflicts with existing data.",
+            )
+        except HTTPException:
+            raise
+        except Exception:
+            logger.exception(f"Unexpected error creating {datatype}")
+            raise HTTPException(status_code=500, detail=f"Could not save the {datatype}.")
 
     router._create_item = _create_item
 
@@ -149,7 +161,9 @@ def generate_router(datatype: str):
         try:
             updated_data = DataTableUpdate(**sanitized_data)
         except ValidationError as e:
-            raise HTTPException(status_code=422, detail=str(e))
+            message, details = describe_validation_error(datatype, e, sanitized_data.get("json"))
+            logger.warning(f"Invalid {datatype} {item_id} rejected on update:\n{details}")
+            raise HTTPException(status_code=422, detail=message)
 
         existing_result = backend.get_datatype(datatype=datatype, item_id=item_id)
         if not existing_result:

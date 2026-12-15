@@ -1,8 +1,10 @@
 from fastapi import HTTPException
 from sqlalchemy import func
 from pscompose.db_session import Session
+from pscompose.logger import logger
 from pscompose.models import DataTable, engine
 from pscompose.schemas import DataTableBase
+from pscompose.validation_errors import describe_validation_error
 from pydantic import ValidationError
 
 
@@ -41,8 +43,9 @@ class PostgresBackend:
             self.session.commit()
             return new_type
         except Exception:
+            logger.exception(f"Unexpected error creating {datatype}")
             self._recover_session()
-            raise HTTPException(status_code=422, detail=f"Could not create the {datatype}")
+            raise HTTPException(status_code=500, detail=f"Could not save the {datatype}.")
 
     def update_datatype(self, existing_result, updated_data):
         try:
@@ -54,8 +57,15 @@ class PostgresBackend:
                 # Validate the full ORM object
                 DataTableBase.from_orm(existing_result)
             except ValidationError as ve:
+                message, details = describe_validation_error(
+                    existing_result.type, ve, json_data=existing_result.json
+                )
+                logger.warning(
+                    f"Invalid {existing_result.type} {existing_result.id} rejected on update:\n"
+                    f"{details}"
+                )
                 self._recover_session()
-                raise HTTPException(status_code=422, detail=ve.errors())
+                raise HTTPException(status_code=422, detail=message)
 
             self.session.commit()
             self.session.refresh(existing_result)
@@ -69,18 +79,27 @@ class PostgresBackend:
                 "last_edited_by": existing_result.last_edited_by,
                 "last_edited_at": existing_result.last_edited_at,
             }
-        except Exception as e:
+        except HTTPException:
+            # already has the right status (e.g. 422 for invalid data); pass it through
+            raise
+        except Exception:
+            logger.exception(
+                f"Unexpected error updating {existing_result.type} {existing_result.id}"
+            )
             self._recover_session()
-            raise HTTPException(status_code=500, detail=f"Failed to update record: {str(e)}")
+            raise HTTPException(
+                status_code=500, detail=f"Could not save the {existing_result.type}."
+            )
 
     def delete_datatype(self, res):
         try:
             self.session.delete(res)
             self.session.commit()
             return {"message": f"Record with {res.id} deleted successfully"}
-        except Exception as e:
+        except Exception:
+            logger.exception(f"Unexpected error deleting {res.type} {res.id}")
             self._recover_session()
-            raise HTTPException(status_code=500, detail=f"Failed to delete record: {str(e)}")
+            raise HTTPException(status_code=500, detail=f"Could not delete the {res.type}.")
 
     def find_records(self, target_id):
         """
@@ -95,11 +114,10 @@ class PostgresBackend:
             )
             results = query.all()
             return results
-        except Exception as e:
+        except Exception:
+            logger.exception(f"Unexpected error finding records that reference {target_id}")
             self._recover_session()
-            raise HTTPException(
-                status_code=500, detail=f"An error occurred while querying the database: {str(e)}"
-            )
+            raise HTTPException(status_code=500, detail="Could not look up related records.")
 
     def update_json(self, obj, target_id):
         """
@@ -158,10 +176,13 @@ class PostgresBackend:
 
             self.session.commit()
             return {"message": f"Removed {target_id} from {len(records)} record(s)"}
-        except Exception as e:
+        except HTTPException:
+            raise
+        except Exception:
+            logger.exception(f"Unexpected error removing references to {target_id}")
             self._recover_session()
             raise HTTPException(
-                status_code=500, detail=f"Failed to remove references for {target_id}: {str(e)}"
+                status_code=500, detail="Could not remove references to this record."
             )
 
     def get_results(self, datatype):
@@ -180,7 +201,7 @@ class PostgresBackend:
 
         result = query.first()
         if not result:
-            raise HTTPException(status_code=404, detail=f"No records found for id : {id}")
+            raise HTTPException(status_code=404, detail=f"This {datatype} no longer exists.")
         else:
             return result
 

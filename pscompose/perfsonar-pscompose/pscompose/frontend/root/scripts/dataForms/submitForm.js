@@ -36,7 +36,7 @@ async function submit(mode, formData) {
             body: JSON.stringify(data),
         });
 
-        if (!response.ok) throw new Error(`HTTP error ${response.statusText}`);
+        if (!response.ok) throw new Error(await getErrorMessage(response));
         const result = await response.json();
         savemsg = psCompose.activeRoute.singular + " saved successfully!";
         newMessageBanner(savemsg, "Success", false);

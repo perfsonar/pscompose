@@ -1,3 +1,20 @@
+// Build a readable error message from a failed fetch response.
+// Uses the API's "detail" when present, otherwise falls back to the HTTP status.
+async function getErrorMessage(response) {
+    let detail;
+    try {
+        detail = (await response.json()).detail;
+    } catch {
+        // body wasn't JSON (e.g. a plain-text 500)
+    }
+    if (typeof detail === "string" && detail) return detail;
+    if (Array.isArray(detail) && detail.length) {
+        // FastAPI request validation errors come back as a list of {loc, msg, ...}
+        return detail.map((d) => d.msg).join("; ");
+    }
+    return `HTTP error ${response.status} ${response.statusText}`.trim();
+}
+
 async function fetchToolsForTest(testId) {
     const testResponse = await fetch(`${window.API_BASE_URL}/test/${testId}/`, {
         headers: { "Content-Type": "application/json" },

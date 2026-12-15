@@ -163,7 +163,7 @@
                         method: "DELETE",
                         headers: { "Content-Type": "application/json" },
                     });
-                    if (!response.ok) throw new Error(`HTTP error ${response.statusText}`);
+                    if (!response.ok) throw new Error(await getErrorMessage(response));
                     newMessageBanner(`Successfully deleted ${datatype}!`, "Success", false);
                     window.location = psCompose.activeRoute.page_url;
                 } catch (error) {

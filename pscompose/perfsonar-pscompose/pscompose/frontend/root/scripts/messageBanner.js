@@ -18,17 +18,21 @@ function processLastMessage() {
 
         if (confirmTheme == "Success") {
             container.innerHTML = `<i data-lucide="check-circle-2"></i> 
-                                    <h6>${confirmMsg}</h6>`;
+                                    <h6 class="banner-message"></h6>`;
             container.style.backgroundColor = `rgba(var(--success)/ 0.8)`;
         } else if (confirmTheme == "Warning") {
             container.innerHTML = `<i data-lucide="alert-triangle"></i> 
-                                    <h6>${confirmMsg}</h6>`;
+                                    <h6 class="banner-message"></h6>`;
             container.style.backgroundColor = `rgba(var(--warning)/ 0.8)`;
         } else if (confirmTheme == "Error") {
             container.innerHTML = `<i data-lucide="circle-x"></i> 
-                                    <h6>${confirmMsg}</h6>`;
+                                    <h6 class="banner-message"></h6>`;
             container.style.backgroundColor = `rgba(var(--error)/ 0.8)`;
         }
+
+        // set as text, not HTML: messages can include server- or user-supplied text
+        const heading = container.querySelector(".banner-message");
+        if (heading) heading.textContent = confirmMsg;
 
         lucide.createIcons({ root: container });
 
@@ -42,10 +46,7 @@ function processLastMessage() {
 }
 
 function newMessageBanner(confirmMsg, confirmTheme, renderNow) {
-    sessionStorage.setItem(
-        "confirmMessage",
-        JSON.stringify([confirmMsg, confirmTheme]),
-    );
+    sessionStorage.setItem("confirmMessage", JSON.stringify([confirmMsg, confirmTheme]));
     if (renderNow) processLastMessage();
 }
 
