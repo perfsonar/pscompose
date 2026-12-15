@@ -16,7 +16,8 @@ export class PSInputTextMulti extends PSFormControl {
     syncValue() {
         const inputs = Array.from(this.containerEl.querySelectorAll("input"));
         const ar = inputs.map((i) => i.value).filter(Boolean);
-        this.value = ar;
+        // no values left: unset the field instead of saving an empty list
+        this.value = ar.length ? ar : undefined;
         this.dispatchEvent(new Event("change", { bubbles: true }));
     }
 

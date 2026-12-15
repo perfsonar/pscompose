@@ -404,23 +404,8 @@
                                 "x-invalid-message": "Invalid host name."
                             },
                             "interface": {
-                                "description": "This can be any valid JSON.",
-                                "examples": [
-                                    {
-                                        "foo": "bar"
-                                    },
-                                    "perfSONAR",
-                                    true,
-                                    97,
-                                    null
-                                ],
-                                "x-info": [
-                                    {
-                                        "href": "https://www.json.org",
-                                        "title": "JSON"
-                                    }
-                                ],
-                                "x-invalid-message": "'%s' is not valid JSON."
+                                "description": "Interface to be used.",
+                                "type": "string"
                             },
                             "schema": {
                                 "const": 1,
@@ -2073,7 +2058,7 @@
                             {
                                 "type": "Control",
                                 "scope": "#/properties/headers",
-                                "customComponent": "ps-input-text"
+                                "customComponent": "ps-textarea-json"
                             },
                             {
                                 "type": "Control",
@@ -2299,18 +2284,23 @@
                         "elements": [
                             {
                                 "type": "Control",
-                                "scope": "#/properties/schema",
-                                "customComponent": "ps-input-text"
-                            },
-                            {
-                                "type": "Control",
                                 "scope": "#/properties/duration",
                                 "customComponent": "ps-input-text"
                             },
                             {
-                                "type": "Control",
-                                "scope": "#/properties/host-node",
-                                "customComponent": "ps-input-text-autocomplete"
+                                "type": "HorizontalLayout",
+                                "elements": [
+                                    {
+                                        "type": "Control",
+                                        "scope": "#/properties/host",
+                                        "customComponent": "ps-input-text"
+                                    },
+                                    {
+                                        "type": "Control",
+                                        "scope": "#/properties/host-node",
+                                        "customComponent": "ps-input-text"
+                                    }
+                                ]
                             },
                             {
                                 "type": "Control",
@@ -2329,13 +2319,13 @@
                         "elements": [
                             {
                                 "type": "Control",
-                                "scope": "#/properties/schema",
+                                "scope": "#/properties/duration",
                                 "customComponent": "ps-input-text"
                             },
                             {
                                 "type": "Control",
-                                "scope": "#/properties/duration",
-                                "customComponent": "ps-input-text"
+                                "scope": "#/properties/host",
+                                "customComponent": "ps-input-text-multi"
                             },
                             {
                                 "type": "Control",
@@ -2525,12 +2515,12 @@
                             },
                             {
                                 "type": "Control",
-                                "scope": "#/properties/parting-comment",
+                                "scope": "#/properties/starting-comment",
                                 "customComponent": "ps-input-text"
                             },
                             {
                                 "type": "Control",
-                                "scope": "#/properties/starting-comment",
+                                "scope": "#/properties/parting-comment",
                                 "customComponent": "ps-input-text"
                             }
                         ]
@@ -2691,12 +2681,12 @@
                             },
                             {
                                 "type": "Control",
-                                "scope": "#/properties/parting-comment",
+                                "scope": "#/properties/starting-comment",
                                 "customComponent": "ps-input-text"
                             },
                             {
                                 "type": "Control",
-                                "scope": "#/properties/starting-comment",
+                                "scope": "#/properties/parting-comment",
                                 "customComponent": "ps-input-text"
                             }
                         ]
@@ -3452,9 +3442,21 @@
                                 ]
                             },
                             {
-                                "type": "Control",
-                                "scope": "#/properties/data-ports",
-                                "customComponent": "ps-input-text"
+                                "type": "HorizontalLayout",
+                                "elements": [
+                                    {
+                                        "type": "Control",
+                                        "scope": "#/properties/data-ports/properties/lower",
+                                        "label": "Data Ports (Lower)",
+                                        "customComponent": "ps-input-number"
+                                    },
+                                    {
+                                        "type": "Control",
+                                        "scope": "#/properties/data-ports/properties/upper",
+                                        "label": "Data Ports (Upper)",
+                                        "customComponent": "ps-input-number"
+                                    }
+                                ]
                             },
                             {
                                 "type": "HorizontalLayout",
@@ -3557,9 +3559,21 @@
                                 ]
                             },
                             {
-                                "type": "Control",
-                                "scope": "#/properties/data-ports",
-                                "customComponent": "ps-input-text"
+                                "type": "HorizontalLayout",
+                                "elements": [
+                                    {
+                                        "type": "Control",
+                                        "scope": "#/properties/data-ports/properties/lower",
+                                        "label": "Data Ports (Lower)",
+                                        "customComponent": "ps-input-number"
+                                    },
+                                    {
+                                        "type": "Control",
+                                        "scope": "#/properties/data-ports/properties/upper",
+                                        "label": "Data Ports (Upper)",
+                                        "customComponent": "ps-input-number"
+                                    }
+                                ]
                             },
                             {
                                 "type": "HorizontalLayout",
@@ -3663,6 +3677,23 @@
                                         "type": "Control",
                                         "scope": "#/properties/dest-node",
                                         "customComponent": "ps-input-text-autocomplete"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "HorizontalLayout",
+                                "elements": [
+                                    {
+                                        "type": "Control",
+                                        "scope": "#/properties/data-ports/properties/lower",
+                                        "label": "Data Ports (Lower)",
+                                        "customComponent": "ps-input-number"
+                                    },
+                                    {
+                                        "type": "Control",
+                                        "scope": "#/properties/data-ports/properties/upper",
+                                        "label": "Data Ports (Upper)",
+                                        "customComponent": "ps-input-number"
                                     }
                                 ]
                             },
@@ -3780,6 +3811,23 @@
                                 "type": "Control",
                                 "scope": "#/properties/protocol",
                                 "customComponent": "ps-input-text"
+                            },
+                            {
+                                "type": "HorizontalLayout",
+                                "elements": [
+                                    {
+                                        "type": "Control",
+                                        "scope": "#/properties/data-ports/properties/lower",
+                                        "label": "Data Ports (Lower)",
+                                        "customComponent": "ps-input-number"
+                                    },
+                                    {
+                                        "type": "Control",
+                                        "scope": "#/properties/data-ports/properties/upper",
+                                        "label": "Data Ports (Upper)",
+                                        "customComponent": "ps-input-number"
+                                    }
+                                ]
                             },
                             {
                                 "type": "HorizontalLayout",
@@ -4358,9 +4406,21 @@
                                 ]
                             },
                             {
-                                "type": "Control",
-                                "scope": "#/properties/data-ports",
-                                "customComponent": "ps-input-text"
+                                "type": "HorizontalLayout",
+                                "elements": [
+                                    {
+                                        "type": "Control",
+                                        "scope": "#/properties/data-ports/properties/lower",
+                                        "label": "Data Ports (Lower)",
+                                        "customComponent": "ps-input-number"
+                                    },
+                                    {
+                                        "type": "Control",
+                                        "scope": "#/properties/data-ports/properties/upper",
+                                        "label": "Data Ports (Upper)",
+                                        "customComponent": "ps-input-number"
+                                    }
+                                ]
                             },
                             {
                                 "type": "Control",
@@ -4468,9 +4528,21 @@
                                 ]
                             },
                             {
-                                "type": "Control",
-                                "scope": "#/properties/data-ports",
-                                "customComponent": "ps-input-text"
+                                "type": "HorizontalLayout",
+                                "elements": [
+                                    {
+                                        "type": "Control",
+                                        "scope": "#/properties/data-ports/properties/lower",
+                                        "label": "Data Ports (Lower)",
+                                        "customComponent": "ps-input-number"
+                                    },
+                                    {
+                                        "type": "Control",
+                                        "scope": "#/properties/data-ports/properties/upper",
+                                        "label": "Data Ports (Upper)",
+                                        "customComponent": "ps-input-number"
+                                    }
+                                ]
                             },
                             {
                                 "type": "Control",
@@ -4732,8 +4804,8 @@
                             },
                             {
                                 "type": "Control",
-                                "scope": "#/properties/source-node-autocomplete",
-                                "customComponent": "ps-input-text"
+                                "scope": "#/properties/source-node",
+                                "customComponent": "ps-input-text-autocomplete"
                             },
                             {
                                 "type": "Control",
@@ -5108,7 +5180,7 @@
                             {
                                 "type": "Control",
                                 "scope": "#/properties/data",
-                                "customComponent": "ps-input-text"
+                                "customComponent": "ps-textarea-json"
                             },
                             {
                                 "type": "Control",

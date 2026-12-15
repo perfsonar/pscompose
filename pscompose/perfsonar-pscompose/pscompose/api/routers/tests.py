@@ -26,6 +26,17 @@ TEST_SCHEMAS = {item["name"]: item for item in _raw}
 # Custom sanitize function to transform the data for the backend
 def sanitize_data(data):
     json_data = data["json"]
+
+    # pScheduler needs a range of at least two ports (lower < upper)
+    ports = json_data.get("data-ports")
+    if isinstance(ports, dict):
+        lower, upper = ports.get("lower"), ports.get("upper")
+        if isinstance(lower, int) and isinstance(upper, int) and lower >= upper:
+            raise HTTPException(
+                status_code=422,
+                detail="Data Ports (Lower) must be less than Data Ports (Upper).",
+            )
+
     spec = {k: v for k, v in json_data.items() if k not in ("type", "_meta")}
 
     output = {"type": json_data["type"], "spec": spec}
